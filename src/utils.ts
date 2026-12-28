@@ -1,8 +1,15 @@
+/**
+ * Clamps a numeric value to the inclusive range `[min, max]`.
+ */
 export function clamp(value: number, min: number, max: number): number {
   if (Number.isNaN(value)) return min;
   return Math.min(max, Math.max(min, value));
 }
 
+/**
+ * Formats a duration in seconds into `MM:SS` (or `H:MM:SS` when 1 hour or longer).
+ * Returns `"00:00"` for non-finite or negative inputs.
+ */
 export function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
   const total = Math.floor(seconds);
@@ -14,6 +21,9 @@ export function formatTime(seconds: number): string {
   return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
+/**
+ * Computes the buffered fraction in `[0, 1]` covering the current playback position.
+ */
 export function getBufferedRatio(video: HTMLVideoElement): number {
   const { duration, buffered, currentTime } = video;
   if (!Number.isFinite(duration) || duration <= 0 || buffered.length === 0) {
@@ -27,10 +37,16 @@ export function getBufferedRatio(video: HTMLVideoElement): number {
   return clamp(buffered.end(buffered.length - 1) / duration, 0, 1);
 }
 
+/**
+ * Determines whether the video element should be treated as a live stream.
+ */
 export function isLiveVideo(video: HTMLVideoElement, explicitLive: boolean): boolean {
   return explicitLive || video.duration === Number.POSITIVE_INFINITY;
 }
 
+/**
+ * Returns the currently active fullscreen element across standard and WebKit APIs.
+ */
 export function getFullscreenElement(root: Document | ShadowRoot): Element | null {
   const doc = document as Document & { webkitFullscreenElement?: Element | null };
   return (
@@ -41,6 +57,9 @@ export function getFullscreenElement(root: Document | ShadowRoot): Element | nul
   );
 }
 
+/**
+ * Returns `true` when the browser supports Picture-in-Picture on the given video element.
+ */
 export function isPipSupported(video: HTMLVideoElement): boolean {
   return (
     typeof document !== 'undefined' &&

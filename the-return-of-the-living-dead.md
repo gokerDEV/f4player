@@ -80,10 +80,10 @@ Every project repo hosts its own clean GitHub Pages site with **4 separate HTML 
 
 Every resurrected repository uses this exact README structure and stores its official brand assets in `assets/` — copied/exported strictly from `next.goker.dev` (never invent custom logo animations or fake SVG screenshots):
 
-1. **Top-Right Animated Logo:** Exported directly from `next.goker.dev`'s `LogoAnimation` (`src/components/features/logo-animation.component.tsx`) and `DEFAULT_LOGO_IDLE_TRACKS` (`src/lib/logo.utils.ts`) into `./assets/logo-animation.svg` (`width="44"`, `scaleY(0)` full blink, dark/light adaptive via `@media (prefers-color-scheme: dark)`):
+1. **Top-Right Animated Logo:** Exported directly from `next.goker.dev`'s `LogoAnimation` (`src/components/features/logo-animation.component.tsx`) and `DEFAULT_LOGO_IDLE_TRACKS` (`src/lib/logo.utils.ts`) into `./assets/logo-animation.svg` (`width="44"`, `scaleY(0)` full blink, dark/light adaptive via `@media (prefers-color-scheme: dark)`). Use the absolute `raw.githubusercontent.com` URL in `README.md` so images render cleanly on GitHub, npm, and JSR:
    ```html
    <a href="https://goker.dev">
-     <img align="right" src="./assets/logo-animation.svg" width="44" alt="goker" />
+     <img align="right" src="https://raw.githubusercontent.com/gokerDEV/<repo>/master/assets/logo-animation.svg" width="44" alt="goker" />
    </a>
    ```
 2. **Top-Left Badges & Title:** Compact monochrome `#111113` badges (`License: MIT`, `Zero Dependencies`, `Registry: ui.goker.dev`, `Series: The Return of the Living Dead`) directly above `# <project>` + concise 1–2 sentence description + live demo link.
@@ -105,7 +105,7 @@ Every resurrected repository uses this exact README structure and stores its off
    ---
    <p>
      <a href="https://goker.dev">
-       <img src="./assets/logo.svg" height="28" alt="goker" align="right" />
+       <img src="https://raw.githubusercontent.com/gokerDEV/<repo>/master/assets/logo.svg" height="28" alt="goker" align="right" />
      </a>
    </p>
    ```
@@ -141,7 +141,7 @@ Every resurrected repository uses this exact README structure and stores its off
   - `prepublishOnly` — runs `bun run verify` before publishing
 - **Dual Registry Publishing (npm + JSR):**
   - **npm:** unscoped package name (`<project>`, e.g. `f4player`) with `"unpkg": "./dist/<project>.js"` so both `bun add <project>` and `https://unpkg.com/<project>` work out of the box.
-  - **JSR:** scoped under `@goker/<project>` via `jsr.json` with fast types (explicit exported types, no `declare global`, no bundler-only import assertions).
+  - **JSR:** scoped under `@goker/<project>` via `jsr.json` targeting **100% JSR Score**: fast types (no `declare global`, no bundler-only import assertions), `@module` JSDoc on every entrypoint, JSDoc on ≥ 80% of exported symbols, description + runtime compatibility set in JSR Settings, and `.github/workflows/publish.yml` with `id-token: write` for OIDC provenance.
 
 ---
 

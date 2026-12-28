@@ -1,5 +1,9 @@
 import type { F4MediaAdapter } from '../types.js';
 
+/**
+ * Default HTML5 `<video>` media adapter used for native formats (MP4, WebM,
+ * Ogg, and Safari native HLS) when no specialized streaming adapter matches.
+ */
 export const nativeAdapter: F4MediaAdapter = {
   name: 'native',
   canPlay(): boolean {

@@ -1,5 +1,5 @@
 <a href="https://goker.dev">
-  <img align="right" src="./assets/logo-animation.svg" width="44" alt="goker" />
+  <img align="right" src="https://raw.githubusercontent.com/gokerDEV/f4player/master/assets/logo-animation.svg" width="44" alt="goker" />
 </a>
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-111113.svg)](./LICENSE)
@@ -98,6 +98,6 @@ If you love free and open source software, [support me on GitHub](https://github
 ---
 <p>
   <a href="https://goker.dev">
-    <img src="./assets/logo.svg" height="28" alt="goker" align="right" />
+    <img src="https://raw.githubusercontent.com/gokerDEV/f4player/master/assets/logo.svg" height="28" alt="goker" align="right" />
   </a>
 </p>

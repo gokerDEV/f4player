@@ -1,21 +1,54 @@
+/**
+ * Optional lazy FLV / F4V / MPEG-TS streaming adapter for `<f4-player>`.
+ *
+ * Brings f4Player's original 2011 Flash FLV/F4V heritage into modern browsers
+ * via Media Source Extensions (`mpegts.js`), without requiring Adobe Flash.
+ *
+ * @example
+ * ```ts
+ * import { F4PlayerElement } from "@goker/f4player";
+ * import { createFlvAdapter } from "@goker/f4player/adapters/flv";
+ *
+ * F4PlayerElement.registerAdapter(createFlvAdapter());
+ * ```
+ *
+ * @module
+ */
+
 import type { F4AdapterAttachOptions, F4MediaAdapter } from '../types.js';
 
+/**
+ * Minimal runtime shape of an `mpegts.js` player instance.
+ */
 export interface MpegtsPlayerLike {
+  /** Binds the player to an HTML `<video>` element. */
   attachMediaElement(video: HTMLVideoElement): void;
+  /** Starts loading and transmuxing the stream. */
   load(): void;
+  /** Stops loading and resets buffered media. */
   unload(): void;
+  /** Detaches the player from its `<video>` element. */
   detachMediaElement(): void;
+  /** Releases worker and MediaSource resources. */
   destroy(): void;
 }
 
+/**
+ * Minimal module shape compatible with `mpegts.js`.
+ */
 export interface MpegtsLike {
+  /** Returns `true` when FLV/MPEG-TS MSE playback is supported. */
   isSupported(): boolean;
+  /** Creates a new FLV or MPEG-TS player instance. */
   createPlayer(
     mediaDataSource: { type: 'flv' | 'mpegts'; url: string; isLive?: boolean },
     config?: Record<string, unknown>
   ): MpegtsPlayerLike;
 }
 
+/**
+ * Configuration options for {@link createFlvAdapter}.
+ */
 export interface FlvAdapterOptions {
   /** Provide an already-imported `mpegts.js` default export. */
   mpegts?: MpegtsLike;
@@ -30,8 +63,8 @@ const FLV_PATTERN = /\.(flv|f4v)(\?.*|#.*)?$/i;
 const TS_PATTERN = /\.ts(\?.*|#.*)?$/i;
 
 /**
- * Legacy & Live Stream Adapter — brings f4Player's original FLV/F4V heritage
- * into modern browsers via Media Source Extensions (mpegts.js), with zero Flash.
+ * Creates a lazy FLV / F4V / MPEG-TS {@link F4MediaAdapter} compatible with
+ * {@link F4PlayerElement.registerAdapter} and {@link F4PlayerElement.use}.
  */
 export function createFlvAdapter(options: FlvAdapterOptions = {}): F4MediaAdapter {
   const instances = new WeakMap<HTMLVideoElement, MpegtsPlayerLike>();

@@ -36,7 +36,14 @@ const ALL_STATES: readonly F4PlayerState[] = [
   'error',
 ];
 
+/**
+ * Zero-dependency HTML5 video player Custom Element (`<f4-player>`).
+ *
+ * Encapsulates styles and controls in an open Shadow DOM, exposes CSS custom
+ * properties for theming, and supports pluggable streaming adapters (HLS, FLV).
+ */
 export class F4PlayerElement extends BaseHTMLElement {
+  /** HTML attributes observed by the custom element lifecycle. */
   static readonly observedAttributes = [
     'src',
     'poster',
@@ -54,6 +61,7 @@ export class F4PlayerElement extends BaseHTMLElement {
 
   static #globalAdapters: F4MediaAdapter[] = [];
 
+  /** Registers a global media adapter shared across all `<f4-player>` instances. */
   static registerAdapter(adapter: F4MediaAdapter): void {
     F4PlayerElement.#globalAdapters = [
       adapter,
@@ -61,6 +69,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     ];
   }
 
+  /** Removes all globally registered media adapters. */
   static clearAdapters(): void {
     F4PlayerElement.#globalAdapters = [];
   }
@@ -99,6 +108,7 @@ export class F4PlayerElement extends BaseHTMLElement {
   #fsBtn!: HTMLButtonElement;
   #slot!: HTMLSlotElement;
 
+  /** Initializes the open Shadow DOM, styles, and internal UI references. */
   constructor() {
     super();
     if (typeof this.attachInternals === 'function') {
@@ -139,6 +149,7 @@ export class F4PlayerElement extends BaseHTMLElement {
 
   // ── Lifecycle ──────────────────────────────────────────────────────────────
 
+  /** Custom element lifecycle callback invoked when inserted into the DOM. */
   connectedCallback(): void {
     if (!this.hasAttribute('tabindex')) {
       this.#stage.tabIndex = 0;
@@ -165,16 +176,19 @@ export class F4PlayerElement extends BaseHTMLElement {
     }
   }
 
+  /** Preserves playback and listeners when relocated via `Node.moveBefore()`. */
   connectedMoveCallback(): void {
     // Preserve active media playback and listeners when relocated via Node.moveBefore()
   }
 
+  /** Custom element lifecycle callback invoked when removed from the DOM. */
   disconnectedCallback(): void {
     this.#clearHideTimer();
     this.#abort?.abort();
     this.#abort = null;
   }
 
+  /** Custom element lifecycle callback invoked when an observed attribute changes. */
   attributeChangedCallback(name: string, oldVal: string | null, newVal: string | null): void {
     if (oldVal !== newVal) this.#applyAttr(name, newVal);
   }
@@ -222,6 +236,7 @@ export class F4PlayerElement extends BaseHTMLElement {
 
   // ── Reflected Properties ───────────────────────────────────────────────────
 
+  /** Media source URL reflected from the `src` attribute. */
   get src(): string {
     return this.getAttribute('src') ?? '';
   }
@@ -230,6 +245,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     else this.removeAttribute('src');
   }
 
+  /** Poster image URL reflected from the `poster` attribute. */
   get poster(): string {
     return this.getAttribute('poster') ?? '';
   }
@@ -238,6 +254,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     else this.removeAttribute('poster');
   }
 
+  /** Active visual skin name (`modern`, `compact`, `minimal`, or `classic-2011`). */
   get skin(): F4SkinName {
     return (this.getAttribute('skin') as F4SkinName) || 'modern';
   }
@@ -246,6 +263,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     else this.removeAttribute('skin');
   }
 
+  /** Whether playback starts automatically once ready. */
   get autoplay(): boolean {
     return this.hasAttribute('autoplay');
   }
@@ -253,6 +271,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     this.toggleAttribute('autoplay', Boolean(on));
   }
 
+  /** Whether audio output is currently muted. */
   get muted(): boolean {
     return this.#video.muted;
   }
@@ -262,6 +281,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     this.#syncVolumeUI();
   }
 
+  /** Whether playback loops automatically at the end of the video. */
   get loop(): boolean {
     return this.hasAttribute('loop');
   }
@@ -269,6 +289,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     this.toggleAttribute('loop', Boolean(on));
   }
 
+  /** Whether the active media is treated as a live stream. */
   get live(): boolean {
     return isLiveVideo(this.#video, this.hasAttribute('live'));
   }
@@ -276,6 +297,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     this.toggleAttribute('live', Boolean(on));
   }
 
+  /** Whether built-in player controls are enabled (`false` when `controls="false"`). */
   get controls(): boolean {
     return this.getAttribute('controls') !== 'false';
   }
@@ -284,6 +306,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     else this.setAttribute('controls', 'false');
   }
 
+  /** Audio volume level clamped to `[0, 1]`. */
   get volume(): number {
     return this.#video.volume;
   }
@@ -291,6 +314,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     this.setVolume(value);
   }
 
+  /** Playback speed multiplier clamped to `[0.25, 4]`. */
   get playbackRate(): number {
     return this.#video.playbackRate;
   }
@@ -298,6 +322,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     this.setPlaybackRate(value);
   }
 
+  /** Current playback position in seconds. */
   get currentTime(): number {
     return this.#video.currentTime;
   }
@@ -305,24 +330,29 @@ export class F4PlayerElement extends BaseHTMLElement {
     this.seek(value);
   }
 
+  /** Total media duration in seconds (`0` when unknown or live). */
   get duration(): number {
     return Number.isFinite(this.#video.duration) ? this.#video.duration : 0;
   }
 
+  /** Whether the underlying `<video>` element is currently paused. */
   get paused(): boolean {
     return this.#video.paused;
   }
 
+  /** Current high-level {@link F4PlayerState}. */
   get state(): F4PlayerState {
     return this.#state;
   }
 
+  /** Direct reference to the internal `<video>` element inside the Shadow DOM. */
   get video(): HTMLVideoElement {
     return this.#video;
   }
 
   // ── Public Player API (modernized from f4.PlayerInterface) ─────────────────
 
+  /** Attaches a per-instance media adapter and reloads the source if it matches. */
   use(adapter: F4MediaAdapter): this {
     this.#adapters = [adapter, ...this.#adapters.filter((a) => a.name !== adapter.name)];
     if (this.src && adapter.canPlay(this.src, this.#video)) {
@@ -332,6 +362,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     return this;
   }
 
+  /** Starts or resumes playback, returning `true` if playback began successfully. */
   async play(): Promise<boolean> {
     this.#clearError();
     try {
@@ -350,10 +381,12 @@ export class F4PlayerElement extends BaseHTMLElement {
     }
   }
 
+  /** Pauses active playback. */
   pause(): void {
     this.#video.pause();
   }
 
+  /** Toggles between playing and paused states. */
   async togglePlay(): Promise<boolean> {
     if (this.#video.paused || this.#video.ended) {
       return this.play();
@@ -362,6 +395,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     return false;
   }
 
+  /** Pauses playback, resets `currentTime` to `0`, and returns to the `idle` state. */
   stop(): void {
     this.#video.pause();
     this.#video.currentTime = 0;
@@ -370,6 +404,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     this.#showControls(false);
   }
 
+  /** Detaches the active streaming adapter and cleans up player timers. */
   destroy(): void {
     this.#clearHideTimer();
     this.#activeAdapter.detach(this.#video);
@@ -378,6 +413,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     this.#setState('idle');
   }
 
+  /** Seeks playback to an absolute timestamp in seconds, clamped to `[0, duration]`. */
   seek(seconds: number): number {
     const dur = this.#video.duration;
     if (!Number.isFinite(dur) || dur <= 0) return this.#video.currentTime;
@@ -387,15 +423,18 @@ export class F4PlayerElement extends BaseHTMLElement {
     return target;
   }
 
+  /** Seeks playback relative to the current timestamp by `deltaSeconds`. */
   seekBy(deltaSeconds: number): number {
     return this.seek(this.#video.currentTime + deltaSeconds);
   }
 
+  /** Pauses playback and steps forward or backward by a given frame count. */
   stepFrame(frames = 1, fps = 30): number {
     if (!this.#video.paused) this.pause();
     return this.seekBy(frames / fps);
   }
 
+  /** Sets the audio volume in `[0, 1]` and unmutes when setting an audible level. */
   setVolume(value: number): number {
     return this.#applyVolume(value, true);
   }
@@ -411,6 +450,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     return vol;
   }
 
+  /** Toggles muted state and restores the previous audible volume when unmuting. */
   toggleMute(): boolean {
     if (this.#video.muted || this.#video.volume === 0) {
       this.#video.muted = false;
@@ -425,6 +465,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     return this.#video.muted;
   }
 
+  /** Sets the playback speed multiplier, clamped to `[0.25, 4]`. */
   setPlaybackRate(rate: number): number {
     const safeRate = clamp(rate, 0.25, 4);
     this.#video.playbackRate = safeRate;
@@ -432,6 +473,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     return safeRate;
   }
 
+  /** Enters or exits fullscreen mode, returning the resulting fullscreen state. */
   async toggleFullscreen(): Promise<boolean> {
     const root = this.shadowRoot ?? document;
     const active = getFullscreenElement(root);
@@ -459,6 +501,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     return false;
   }
 
+  /** Enters or exits Picture-in-Picture mode when supported by the browser. */
   async togglePip(): Promise<boolean> {
     if (!isPipSupported(this.#video)) return false;
     try {
@@ -473,6 +516,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     }
   }
 
+  /** Toggles visibility of the first subtitle or caption `TextTrack`. */
   toggleCaptions(): boolean {
     const tracks = Array.from(this.#video.textTracks).filter(
       (t) => t.kind === 'subtitles' || t.kind === 'captions'
@@ -489,6 +533,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     return !showing;
   }
 
+  /** Captures the current video frame into an image `Blob` (defaults to PNG). */
   async snapshot(type = 'image/png', quality?: number): Promise<Blob | null> {
     const w = this.#video.videoWidth;
     const h = this.#video.videoHeight;
@@ -502,6 +547,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
   }
 
+  /** Returns a fresh {@link F4PlayerInfo} snapshot of the player's current state. */
   getInfo(): F4PlayerInfo {
     const dur = this.duration;
     const cur = this.#video.currentTime || 0;
@@ -1094,6 +1140,10 @@ export class F4PlayerElement extends BaseHTMLElement {
   }
 }
 
+/**
+ * Registers the `<f4-player>` custom element under `tagName` if it is not
+ * already defined in the browser's `CustomElementRegistry`.
+ */
 export function registerF4Player(tagName = 'f4-player'): typeof F4PlayerElement {
   if (typeof customElements !== 'undefined' && !customElements.get(tagName)) {
     customElements.define(tagName, F4PlayerElement);

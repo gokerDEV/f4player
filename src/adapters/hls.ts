@@ -1,16 +1,48 @@
+/**
+ * Optional lazy HLS (`.m3u8`) streaming adapter for `<f4-player>`.
+ *
+ * Uses native HLS playback when the browser supports it (Safari / iOS) and
+ * falls back to `hls.js` via a supplied constructor, global `Hls`, or lazy ESM
+ * import so the core player stays zero-dependency.
+ *
+ * @example
+ * ```ts
+ * import { F4PlayerElement } from "@goker/f4player";
+ * import { createHlsAdapter } from "@goker/f4player/adapters/hls";
+ *
+ * F4PlayerElement.registerAdapter(createHlsAdapter());
+ * ```
+ *
+ * @module
+ */
+
 import type { F4AdapterAttachOptions, F4MediaAdapter } from '../types.js';
 
+/**
+ * Minimal runtime shape of an `hls.js` player instance.
+ */
 export interface HlsLikeInstance {
+  /** Begins loading the specified `.m3u8` manifest URL. */
   loadSource(src: string): void;
+  /** Binds the HLS instance to an HTML `<video>` element. */
   attachMedia(video: HTMLVideoElement): void;
+  /** Releases network loaders and MediaSource resources. */
   destroy(): void;
 }
 
+/**
+ * Minimal constructor shape compatible with `hls.js`.
+ */
 export interface HlsLikeConstructor {
+  /** Returns `true` when Media Source Extensions are supported. */
   isSupported(): boolean;
+  /** Instantiates a new HLS playback controller. */
   new (config?: Record<string, unknown>): HlsLikeInstance;
 }
 
+/**
+ * Configuration options for {@link createHlsAdapter}.
+ */
 export interface HlsAdapterOptions {
   /** Provide an already-imported `Hls` constructor from `hls.js`. */
   Hls?: HlsLikeConstructor;
@@ -23,6 +55,10 @@ export interface HlsAdapterOptions {
 const DEFAULT_HLS_CDN = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.mjs';
 const HLS_PATTERN = /\.m3u8(\?.*|#.*)?$/i;
 
+/**
+ * Creates a lazy HLS (`.m3u8`) {@link F4MediaAdapter} compatible with
+ * {@link F4PlayerElement.registerAdapter} and {@link F4PlayerElement.use}.
+ */
 export function createHlsAdapter(options: HlsAdapterOptions = {}): F4MediaAdapter {
   const instances = new WeakMap<HTMLVideoElement, HlsLikeInstance>();
 
