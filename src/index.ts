@@ -14,9 +14,3 @@ export type {
 import { registerF4Player } from './player.js';
 
 registerF4Player();
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'f4-player': import('./player.js').F4PlayerElement;
-  }
-}

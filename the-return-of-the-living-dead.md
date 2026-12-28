@@ -133,11 +133,15 @@ Every resurrected repository uses this exact README structure and stores its off
 - **Standard Scripts:**
   - `bun run dev` — serves all 4 HTML pages + `/r/*.json` locally
   - `bun test` — unit & DOM tests (`@happy-dom/global-registrator`)
-  - `bun run build` — ESM + IIFE + `.d.ts`
+  - `bun run build` — ESM + IIFE + `.d.ts` (pre-generates pure TS assets like `src/styles.generated.ts` so JSR works with zero bundler-specific imports)
   - `bun run build:registry` — emits `r/` JSONs
   - `bun run build:demo` — builds all 4 HTML pages + `r/` into `dist-demo/`
   - `bun run size` — reports raw minified, gzip, and brotli sizes
-  - `bun run verify` — full gate (`build:registry` + `typecheck` + `test` + `build` + `size`)
+  - `bun run verify` — full gate (`build:css` + `build:registry` + `typecheck` + `test` + `build` + `size`)
+  - `prepublishOnly` — runs `bun run verify` before publishing
+- **Dual Registry Publishing (npm + JSR):**
+  - **npm:** unscoped package name (`<project>`, e.g. `f4player`) with `"unpkg": "./dist/<project>.js"` so both `bun add <project>` and `https://unpkg.com/<project>` work out of the box.
+  - **JSR:** scoped under `@goker/<project>` via `jsr.json` with fast types (explicit exported types, no `declare global`, no bundler-only import assertions).
 
 ---
 

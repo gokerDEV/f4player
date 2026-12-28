@@ -1,4 +1,4 @@
-import playerCss from './player.css' with { type: 'text' };
+import { PLAYER_CSS } from './styles.generated.js';
 
 let sharedSheet: CSSStyleSheet | null = null;
 
@@ -10,13 +10,13 @@ export function applyPlayerStyles(shadowRoot: ShadowRoot): void {
   ) {
     if (!sharedSheet) {
       sharedSheet = new CSSStyleSheet();
-      sharedSheet.replaceSync(playerCss);
+      sharedSheet.replaceSync(PLAYER_CSS);
     }
     shadowRoot.adoptedStyleSheets = [sharedSheet];
     return;
   }
 
   const style = document.createElement('style');
-  style.textContent = playerCss;
+  style.textContent = PLAYER_CSS;
   shadowRoot.prepend(style);
 }

@@ -27,6 +27,7 @@
   ],
   "main": "./dist/f4player.iife.js",
   "module": "./dist/f4player.js",
+  "unpkg": "./dist/f4player.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -55,14 +56,16 @@
     "./src/index.ts"
   ],
   "scripts": {
-    "dev": "bun scripts/build-registry.ts && bun scripts/dev.ts",
-    "typecheck": "bunx tsc --noEmit",
-    "test": "bun test",
+    "dev": "bun scripts/build-css.ts && bun scripts/build-registry.ts && bun scripts/dev.ts",
+    "typecheck": "bun scripts/build-css.ts && bunx tsc --noEmit",
+    "test": "bun scripts/build-css.ts && bun test",
     "build": "bun scripts/build.ts && bunx tsc -p tsconfig.build.json",
+    "build:css": "bun scripts/build-css.ts",
     "build:registry": "bun scripts/build-registry.ts",
-    "build:demo": "rm -rf dist-demo && bun build index.html coss.html shadcn.html spectrum.html --outdir dist-demo --minify && bun scripts/build-registry.ts",
+    "build:demo": "rm -rf dist-demo && bun scripts/build-css.ts && bun build index.html coss.html shadcn.html spectrum.html --outdir dist-demo --minify && bun scripts/build-registry.ts",
     "size": "bun scripts/check-size.ts",
-    "verify": "bun run build:registry && bun run typecheck && bun test && bun run build && bun run size"
+    "verify": "bun run build:css && bun run build:registry && bun run typecheck && bun test && bun run build && bun run size",
+    "prepublishOnly": "bun run verify"
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^16.0.0",
