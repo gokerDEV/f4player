@@ -1,76 +1,103 @@
-f4Player
-=========
-_Free, Small, Quick, Customizable and the Bestest FLV Player on Internet!_
+<a href="https://goker.dev">
+  <img align="right" src="./assets/logo-animation.svg" width="44" alt="goker" />
+</a>
 
-f4Player is an **open source** [**flash**][1] ([**AS3**][2]) **video player** and library project. 
-It is so small that it is **only 10kb** (with skin file) and totally **free** under **GPL** license.
+[![License: MIT](https://img.shields.io/badge/license-MIT-111113.svg)](./LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-111113.svg)](#)
+[![Registry: ui.goker.dev](https://img.shields.io/badge/registry-ui.goker.dev-111113.svg)](https://ui.goker.dev)
+[![Series: The Return of the Living Dead](https://img.shields.io/badge/series-living%20dead-111113.svg)](https://goker.me/the-return-of-the-living-dead)
 
-I've only tested it with **flv**, **f4v**, **mp4**, **stream**, **live stream**, **subscribed CDN**
- and it works enough for me for now! 
+# f4player
 
-You can check it on [gokercebeci.com/dev/f4player][3].
+Zero-dependency HTML5 video player Web Component (`<f4-player>`) + copy-paste React components for **coss ui**, **shadcn/ui**, and **React Spectrum 2** — resurrected from a 2011 Flash (AS3) FLV player.
 
-USAGE
--------
+**[Live Demo & Copy-Paste Docs →](https://gokerdev.github.io/f4player/)**
 
-        <object id="f4Player" width="480" height="270" type="application/x-shockwave-flash" data="player.swf?v1.3.5"> 
-          <param name="movie" value="player.swf?v1.3.5" /> 
-          <param name="quality" value="high" /> 
-          <param name="menu" value="false" /> 
-          <param name="scale" value="noscale" /> 
-          <param name="allowfullscreen" value="true"> 
-          <param name="allowscriptaccess" value="always"> 
-          <param name="swlivevonnect" value="true" /> 
-          <param name="cachebusting" value="false"> 
-          <param name="flashvars"   value="skin=[SKIN_FILE]&video=[VIDEO_FILE]"/> 
-          <a href="http://www.adobe.com/go/flashplayer/">Download it from Adobe.</a> 
-          <a href="http://gokercebeci.com/dev/f4player" title="flv player">flv player</a> 
-        </object>
-    
-OR
+---
 
-        <embed type="application/x-shockwave-flash" src="player.swf?v1.3.5" id="f4Player" width="480" height="270" flashvars="skin=[SKIN_FILE]&video=[VIDEO_FILE]" allowscriptaccess="always" allowfullscreen="true" bgcolor="#000000"/> 
-        <noembed> 
-           You need Adobe Flash Player to watch this video. 
-           <a href="http://get.adobe.com/flashplayer/">Download it from Adobe.</a> 
-           <a href="http://gokercebeci.com/dev/f4player" title="flv player">flv player</a> 
-        </noembed>
+## 4 Ecosystems, One Clean Philosophy
 
-    
-OPTIONS
--------
+| Ecosystem | Format | Install / Copy-Paste |
+| :--- | :--- | :--- |
+| **Native HTML** (`index.html`) | `<f4-player>` Web Component | `<script type="module" src="https://unpkg.com/f4player"></script>` or `bun add f4player` |
+| **coss ui** (`coss.html`) | Base UI + Tailwind CSS (2 files) | `bunx shadcn@latest add https://ui.goker.dev/r/coss/f4-player.json` |
+| **shadcn/ui** (`shadcn.html`) | Radix + Tailwind CSS (2 files) | `bunx shadcn@latest add https://ui.goker.dev/r/shadcn/f4-player.json` |
+| **shadcn/ui** (`shadcn.html`) | Base UI + Tailwind CSS (2 files) | `bunx shadcn@latest add https://ui.goker.dev/r/shadcn/f4-player.json` |
+| **React Spectrum 2** (`spectrum.html`) | `@react-spectrum/s2` (2 files) | Copy `registry/shared/use-f4-player.ts` + `registry/spectrum/f4-player.tsx` |
 
-        skin=                   => skin file (swf)
-        stream=rtmp://          => stream url
-        streamname=livestream   => stream name
-        live=1                  => default value 0
-        subscribe=1             => default value 0
-        thumbnail=null          => thumbnail image
-        video=myvideo.mp4       => video file
-        autoplay=1              => default value 0    
+All three React variants share one zero-dependency headless hook (`registry/shared/use-f4-player.ts`) and ship with `classic-2011`, `modern`, and `minimal` themes using each library's native dark/light defaults (including React Spectrum 2 `Button variant="premium"`).
+
+---
+
+## Native `<f4-player>` Quick Start
+
+```html
+<script type="module" src="https://unpkg.com/f4player"></script>
+
+<f4-player
+  src="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-720p.mp4"
+  poster="https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-HD.jpg"
+  skin="classic-2011"
+></f4-player>
+```
+
+### Built-in Themes
+- `classic-2011` — faithful slanted recreation of the original 2011 Flash skin
+- `modern` *(default)* — dark/light aware floating control bar
+- `compact` — tighter floating control bar for docs and embeds
+- `minimal` — razor-thin progress line + essential controls only
+
+### Optional Lazy Streaming Adapters (HLS & FLV / MPEG-TS)
+
+```ts
+import { F4PlayerElement } from 'f4player';
+import { createHlsAdapter } from 'f4player/adapters/hls';
+import { createFlvAdapter } from 'f4player/adapters/flv';
+
+F4PlayerElement.registerAdapter(createHlsAdapter());
+F4PlayerElement.registerAdapter(createFlvAdapter());
+```
+
+---
+
+## Bundle Size (Transparent Numbers)
+
+| Artifact | Raw (Minified) | Gzip | Brotli |
+| :--- | :---: | :---: | :---: |
+| `dist/f4player.js` (Core ESM + 4 themes) | **36.01 KB** | **9.96 KB** | **8.85 KB** |
+| `dist/f4player.iife.js` (Script tag) | **36.57 KB** | **10.26 KB** | **9.11 KB** |
+| `dist/adapters/hls.js` | **0.79 KB** | **0.55 KB** | **0.48 KB** |
+| `dist/adapters/flv.js` | **0.93 KB** | **0.61 KB** | **0.54 KB** |
+
+> **2011 vs 2026 note:** The 2011 `.swf` files were 10.1 KB on disk because SWF (`CWS`) uses built-in zlib compression on compiled bytecode — and required installing Adobe Flash Player. v2.0 transfers at ~9–10 KB compressed over HTTP with zero plugins and zero runtime dependencies.
+
+---
+
+## Development (Powered by Bun)
+
+```bash
+bun install
+bun run dev        # Serves all 4 HTML pages + /r/*.json locally
+bun run verify     # Registry + typecheck + bun test + build + size report
+bun run build:demo # Builds all 4 pages + static registry into dist-demo/
+```
+
+## Legacy Flash Archive (2011–2018)
+
+The original ActionScript 3 / Flash codebase (`v1.3.5`, GPLv3) is preserved intact in the [`legacy-as3`](https://github.com/gokerDEV/f4player/tree/legacy-as3) branch and [`v1.3.5-flash`](https://github.com/gokerDEV/f4player/releases/tag/v1.3.5-flash) git tag.
 
 
-LICENSE
--------
-It is under the [GPL License][4].
 
-WHO'S USING f4Player
--------
-* [showtvnet.com][5]
-* [skyturk360.com][6]
-* [gradiska.tv][7]
-* [mirtom.pl][8]
+---
 
-_If you use f4Player and want to be in the list, mention me with **#f4Player** [**@gokercebeci**][9] on twitter_
-
-[1]: http://www.adobe.com/software/flash/about/
-[2]: http://help.adobe.com/en_US/FlashPlatform/reference/actionscript/3/index.html
-[3]: http://gokercebeci.com/dev/f4player?feature=github
-[4]: https://github.com/gokercebeci/f4player/blob/master/LICENSE.md
-[5]: http://www.showtv.com.tr/player/index.asp?ptype=1&product=showtv
-[6]: http://skyturk360.com/canli.asp
-[7]: http://gradiska.tv/index.php?page=video&page2=1&video=2012-12-27_10-38_paketicicenatarzasocrad&cat=Novosti
-[8]: http://mirtom.pl/
-[9]: https://twitter.com/gokercebeci
+This is part of my ["The Return of the Living Dead"](https://goker.me/the-return-of-the-living-dead) project — returning 10+ year-old projects back to life with vibecoding (Gemini).
 
 
+If you love free and open source software, [support me on GitHub](https://github.com/sponsors/gokerDEV).
+
+---
+<p>
+  <a href="https://goker.dev">
+    <img src="./assets/logo.svg" height="28" alt="goker" align="right" />
+  </a>
+</p>

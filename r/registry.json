@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "goker-ui",
+  "homepage": "https://ui.goker.dev",
+  "items": [
+    {
+      "name": "coss/f4-player",
+      "type": "registry:component",
+      "title": "f4Player (coss ui)",
+      "description": "Zero-player-dependency HTML5 video player built with coss ui (Base UI + Tailwind CSS) primitives and the useF4Player hook.",
+      "url": "https://ui.goker.dev/r/coss/f4-player.json"
+    },
+    {
+      "name": "shadcn/f4-player",
+      "type": "registry:component",
+      "title": "f4Player (shadcn/ui)",
+      "description": "Zero-player-dependency HTML5 video player built with shadcn/ui (Base UI + Tailwind CSS) primitives and the useF4Player hook.",
+      "url": "https://ui.goker.dev/r/shadcn/f4-player.json"
+    },
+    {
+      "name": "spectrum/f4-player",
+      "type": "registry:component",
+      "title": "f4Player (React Spectrum 2)",
+      "description": "Zero-player-dependency HTML5 video player built with Adobe React Spectrum 2 (@react-spectrum/s2) and the useF4Player hook.",
+      "url": "https://ui.goker.dev/r/spectrum/f4-player.json"
+    }
+  ]
+}
