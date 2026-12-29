@@ -57,6 +57,7 @@ export class F4PlayerElement extends BaseHTMLElement {
     'crossorigin',
     'playbackrate',
     'volume',
+    'hide-delay',
   ] as const;
 
   static #globalAdapters: F4MediaAdapter[] = [];
@@ -199,7 +200,7 @@ export class F4PlayerElement extends BaseHTMLElement {
         if (this.isConnected) void this.#loadSource(val ?? '');
         break;
       case 'poster':
-        if (val) this.#video.poster = val;
+        if (val) this.#video.setAttribute('poster', val);
         else this.#video.removeAttribute('poster');
         break;
       case 'autoplay':
@@ -295,6 +296,17 @@ export class F4PlayerElement extends BaseHTMLElement {
   }
   set live(on: boolean) {
     this.toggleAttribute('live', Boolean(on));
+  }
+
+  /** Inactivity timeout in milliseconds before the bottom control bar hides during playback (`0` disables auto-hide). Defaults to `2400`. */
+  get hideDelay(): number {
+    const raw = this.getAttribute('hide-delay');
+    if (raw === null) return CONTROLS_HIDE_DELAY;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : CONTROLS_HIDE_DELAY;
+  }
+  set hideDelay(ms: number) {
+    this.setAttribute('hide-delay', String(Math.max(0, Math.round(ms))));
   }
 
   /** Whether built-in player controls are enabled (`false` when `controls="false"`). */
@@ -397,7 +409,9 @@ export class F4PlayerElement extends BaseHTMLElement {
 
   /** Pauses playback, resets `currentTime` to `0`, and returns to the `idle` state. */
   stop(): void {
-    this.#video.pause();
+    if (!this.#video.paused) {
+      this.#video.pause();
+    }
     this.#video.currentTime = 0;
     this.#setState('idle');
     this.#syncTimeUI();
@@ -595,6 +609,14 @@ export class F4PlayerElement extends BaseHTMLElement {
 
     const candidates = [...this.#adapters, ...F4PlayerElement.#globalAdapters, nativeAdapter];
     const nextAdapter = candidates.find((a) => a.canPlay(src, this.#video)) ?? nativeAdapter;
+
+    if (nextAdapter === nativeAdapter && /^rtmps?:\/\//i.test(src)) {
+      this.#reportError(
+        4,
+        'RTMP streams are not supported natively in HTML5 browsers. Transmux to HLS (.m3u8) or HTTP-FLV (.flv) and attach an adapter.'
+      );
+      return;
+    }
 
     if (this.#attachedSrc && this.#activeAdapter !== nextAdapter) {
       this.#activeAdapter.detach(this.#video);
@@ -1091,12 +1113,14 @@ export class F4PlayerElement extends BaseHTMLElement {
     ) {
       return;
     }
+    const delay = this.hideDelay;
+    if (delay <= 0) return;
     this.#hideTimer = setTimeout(() => {
       if (!this.#video.paused && !this.#hoveringControls && !this.#scrubbing) {
         this.#controlsHidden = true;
         this.#stage.classList.add('is-controls-hidden');
       }
-    }, CONTROLS_HIDE_DELAY);
+    }, delay);
   }
 
   #clearHideTimer(): void {

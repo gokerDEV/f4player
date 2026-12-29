@@ -118,7 +118,7 @@
     outline-offset: 4px;
   }
 
-  .stage:not(.is-idle):not(.is-ended) .big-play {
+  .stage:not(.is-idle):not(.is-paused):not(.is-ended) .big-play {
     opacity: 0;
     pointer-events: none;
   }

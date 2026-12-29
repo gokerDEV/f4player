@@ -64,8 +64,8 @@ F4PlayerElement.registerAdapter(createFlvAdapter());
 
 | Artifact | Raw (Minified) | Gzip | Brotli |
 | :--- | :---: | :---: | :---: |
-| `dist/f4player.js` (Core ESM + 4 themes) | **36.01 KB** | **9.96 KB** | **8.85 KB** |
-| `dist/f4player.iife.js` (Script tag) | **36.57 KB** | **10.26 KB** | **9.11 KB** |
+| `dist/f4player.js` (Core ESM + 4 themes) | **36.49 KB** | **10.16 KB** | **9.04 KB** |
+| `dist/f4player.iife.js` (Script tag) | **37.05 KB** | **10.46 KB** | **9.28 KB** |
 | `dist/adapters/hls.js` | **0.79 KB** | **0.55 KB** | **0.48 KB** |
 | `dist/adapters/flv.js` | **0.93 KB** | **0.61 KB** | **0.54 KB** |
 

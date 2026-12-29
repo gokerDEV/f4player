@@ -1,6 +1,6 @@
 {
   "name": "f4player",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Zero-dependency modern Web Component & copy-paste video player for Native HTML, coss ui, shadcn/ui, and React Spectrum 2 — resurrected from a 2011 Flash/AS3 player.",
   "type": "module",
   "license": "MIT",
