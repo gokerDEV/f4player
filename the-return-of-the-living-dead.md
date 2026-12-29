@@ -141,7 +141,7 @@ Every resurrected repository uses this exact README structure and stores its off
   - `prepublishOnly` — runs `bun run verify` before publishing
 - **Dual Registry Publishing (npm + JSR — Zero-Token OIDC):**
   - **npm:** unscoped package name (`<project>`, e.g. `f4player`) with `"unpkg": "./dist/<project>.js"` so both `bun add <project>` and `https://unpkg.com/<project>` work out of the box. Automated via `.github/workflows/npm-publish.yml` (npm Trusted Publisher OIDC, Node 24 / `npm publish --provenance --access public`).
-  - **JSR:** scoped under `@goker/<project>` via `jsr.json` targeting **100% JSR Score**: fast types (no `declare global`, no bundler-only import assertions), `@module` JSDoc on every entrypoint, JSDoc on ≥ 80% of exported symbols, description + runtime compatibility set in JSR Settings, and `.github/workflows/publish.yml` with `id-token: write` for OIDC provenance.
+  - **JSR:** scoped under `@goker/<project>` via `jsr.json` targeting **100% JSR Score**: fast types (no `declare global`, no bundler-only import assertions), `@module` JSDoc on every entrypoint, JSDoc on ≥ 80% of exported symbols, description + runtime compatibility set in JSR Settings, and `.github/workflows/jsr-publish.yml` with `id-token: write` for OIDC provenance.
 
 ---
 
